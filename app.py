@@ -22,7 +22,8 @@ from datetime import datetime
 
 import numpy as np
 import streamlit as st
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from gtts import gTTS
 from sentence_transformers import SentenceTransformer, util
 
@@ -40,7 +41,8 @@ EMBED_MODEL = "all-MiniLM-L6-v2"
 MIN_SIMILARITY = 0.25                  # ignore weak memory matches
 MAX_MESSAGES_PER_SESSION = 40          # gentle healthy-use boundary
 HELPLINE = "Tele-MANAS (India): 14416 or 1800-891-4416"
-genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
+
+client = genai.Client(api_key=st.secrets["GOOGLE_API_KEY"])
 
 # ------------------------------------------------------------------
 # DATASET -> MEMORY CHUNKS  (recursive, so NOTHING in the JSON is missed)
@@ -171,18 +173,16 @@ STRICT RULES
 6. {mode_rules}"""
 
 
-@st.cache_resource
-def get_model(system_prompt: str):
-    return genai.GenerativeModel(GEMINI_MODEL, system_instruction=system_prompt)
-
-
 def generate_reply(user_input: str, mode: str, memories, history):
-    model = get_model(build_system_prompt(mode))
     mem_block = "\n".join(f"- {m}" for m, _ in memories) or "(no relevant memory found)"
     convo = "\n".join(f"{'Ramya' if r == 'user' else 'Jabez'}: {t['text']}" for r, t in history[-6:])
     prompt = f"Retrieved memories:\n{mem_block}\n\nRecent conversation:\n{convo}\n\nRamya: {user_input}\nJabez:"
-    resp = model.generate_content(prompt)
-    return resp.text.strip()
+    resp = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(system_instruction=build_system_prompt(mode)),
+    )
+    return (resp.text or "").strip()
 
 
 # ------------------------------------------------------------------

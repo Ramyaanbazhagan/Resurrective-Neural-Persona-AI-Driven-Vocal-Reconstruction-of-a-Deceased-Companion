@@ -41,7 +41,7 @@ MIN_SIMILARITY = 0.25                  # ignore weak memory matches
 MAX_MESSAGES_PER_SESSION = 40          # gentle healthy-use boundary
 HELPLINE = "Tele-MANAS (India): 14416 or 1800-891-4416"
 
-genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
+genai.configure(api_key=st.secrets["AQ.Ab8RN6KXaA9wksH0_JYQHdMVSKmA-A0P4gtrGuJ7-VAr_b7Lcw"])
 
 # ------------------------------------------------------------------
 # DATASET -> MEMORY CHUNKS  (recursive, so NOTHING in the JSON is missed)

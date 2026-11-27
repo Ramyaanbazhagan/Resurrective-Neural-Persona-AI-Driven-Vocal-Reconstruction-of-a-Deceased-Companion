@@ -1,0 +1,7 @@
+streamlit
+sentence-transformers
+google-generativeai
+gTTS
+numpy
+# Optional, LOCAL ONLY (voice cloning, too heavy for free Streamlit Cloud):
+# TTS
